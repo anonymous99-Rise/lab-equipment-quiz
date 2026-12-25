@@ -60,7 +60,7 @@ footer{color:var(--muted);font-size:12px;margin-top:18px;line-height:1.7}
 <div class="bar">
   <span class="pill">已答 <b id="done">0</b> / 140</span>
   <span class="pill">正确率 <b id="rate">—</b></span>
-  <label class="toggle"><input type="checkbox" id="instant"> 即时核对（答完一题就显示对错与解析）</label>
+  
 </div>
 
 <div class="form">
@@ -73,8 +73,7 @@ footer{color:var(--muted);font-size:12px;margin-top:18px;line-height:1.7}
 
 <div class="actions">
   <button class="pri" id="grade">交卷并计分</button>
-  <button id="reveal">显示全部答案解析</button>
-  <button id="sheet">复制成绩单</button>
+    <button id="sheet">复制成绩单</button>
   <button id="reset">重新答题</button>
 </div>
 
@@ -86,7 +85,7 @@ footer{color:var(--muted);font-size:12px;margin-top:18px;line-height:1.7}
 
 <footer>
   说明：本卷以实验室通用规范为准，部分时间、体积、功率等参数为教学参考经验值；不同仪器型号与实验对象存在差异，实操以设备说明书和本实验室 SOP 为准。
-  分数 ≥135 视为通过；通过后请把成绩页截图或"复制成绩单"的文字发给管理员，再按实验室安排进群。作答记录只保存在本机浏览器，不会上传。
+  交卷后统一显示答案与解析（须 140 题全部答完才能交卷）。分数 ≥135 视为通过；通过后请把成绩页截图或"复制成绩单"的文字发给管理员，再按实验室安排进群。作答记录只保存在本机浏览器，不会上传。
 </footer>
 </div>
 
@@ -125,7 +124,6 @@ function pick(i,k){
   const q=document.getElementById('q'+i);
   q.querySelectorAll('.opt').forEach(o=>{ o.classList.toggle('sel', o.dataset.k==="ABCD"[k]); });
   updateBar();
-  if(document.getElementById('instant').checked) revealOne(i);
 }
 function revealOne(i){
   if(graded[i]) return;
@@ -138,9 +136,6 @@ function revealOne(i){
   ex.innerHTML='<b>正确答案：'+d.ans+'</b><span class="e">　'+d.exp+'</span>';
   ex.classList.add('show');
 }
-document.getElementById('instant').addEventListener('change',e=>{
-  if(e.target.checked){ for(let i=0;i<MAX;i++) if(answers[i]) revealOne(i); }
-});
 function updateBar(){
   const done=answers.filter(a=>a!==null).length;
   document.getElementById('done').textContent=done;
@@ -148,8 +143,16 @@ function updateBar(){
   document.getElementById('rate').textContent = done? Math.round(ok/done*100)+'%':'—';
 }
 function grade(){
-  let score=0, unanswered=0;
-  for(let i=0;i<MAX;i++){ if(answers[i]===null) unanswered++; if(answers[i]===DATA[i].ans) score++; }
+  let score=0, unanswered=0, firstQ=-1;
+  for(let i=0;i<MAX;i++){
+    if(answers[i]===null){ unanswered++; if(firstQ<0) firstQ=i; }
+    if(answers[i]===DATA[i].ans) score++;
+  }
+  if(unanswered>0){
+    alert('还有 '+unanswered+' 题未作答。请全部答完后交卷；交卷后才会统一显示答案与解析。');
+    if(firstQ>=0){ document.getElementById('q'+firstQ).scrollIntoView({behavior:'smooth', block:'center'}); }
+    return;
+  }
   const res=document.getElementById('result'); res.classList.add('show');
   document.getElementById('scoreLine').innerHTML='得分：<span class="'+(score>=PASS?'pass':'fail')+'">'+score+' / '+MAX+'</span>　'+(score>=PASS?'通过 ✓':'未通过 ✗')+'　（及格线 '+PASS+' 分）';
   const bySec={}; DATA.forEach((d,i)=>{ const s=bySec[d.sec]||(bySec[d.sec]={t:0,ok:0}); s.t++; if(answers[i]===d.ans) s.ok++; });
@@ -165,7 +168,6 @@ function grade(){
   save();
 }
 document.getElementById('grade').addEventListener('click',grade);
-document.getElementById('reveal').addEventListener('click',()=>{ DATA.forEach((d,i)=>{ revealOne(i); }); });
 document.getElementById('reset').addEventListener('click',()=>{
   if(!confirm('清空所有作答并重新开始？')) return;
   localStorage.removeItem(LS_KEY); location.reload();
