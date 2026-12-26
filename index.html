@@ -120,7 +120,7 @@ DATA.forEach((d,i)=>{
   list.appendChild(q);
 });
 function pick(i,k){
-  answers[i]=k;
+  answers[i]="ABCD"[k];
   const q=document.getElementById('q'+i);
   q.querySelectorAll('.opt').forEach(o=>{ o.classList.toggle('sel', o.dataset.k==="ABCD"[k]); });
   updateBar();
