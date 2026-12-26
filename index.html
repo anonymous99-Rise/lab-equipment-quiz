@@ -59,7 +59,7 @@ footer{color:var(--muted);font-size:12px;margin-top:18px;line-height:1.7}
 
 <div class="bar">
   <span class="pill">已答 <b id="done">0</b> / 140</span>
-  <span class="pill">正确率 <b id="rate">—</b></span>
+  <span class="pill">正确率（交卷后显示） <b id="rate">—</b></span>
   
 </div>
 
@@ -102,6 +102,7 @@ const PASS = 135;
 const list = document.getElementById('list');
 const answers = new Array(MAX).fill(null);
 const graded = new Array(MAX).fill(false);
+let finished = false;
 const LS_KEY = 'lab_quiz_v1';
 function el(tag, cls, txt){const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e;}
 let lastSec='';
@@ -140,7 +141,7 @@ function updateBar(){
   const done=answers.filter(a=>a!==null).length;
   document.getElementById('done').textContent=done;
   let ok=0; for(let i=0;i<MAX;i++) if(answers[i]===DATA[i].ans) ok++;
-  document.getElementById('rate').textContent = done? Math.round(ok/done*100)+'%':'—';
+  document.getElementById('rate').textContent = finished ? (ok/MAX*100).toFixed(1)+'%' : '—';
 }
 function grade(){
   let score=0, unanswered=0, firstQ=-1;
@@ -149,6 +150,7 @@ function grade(){
     if(answers[i]===DATA[i].ans) score++;
   }
   const res=document.getElementById('result'); res.classList.add('show');
+  finished = true; updateBar();
   const rate=(score/MAX*100).toFixed(1);
   document.getElementById('scoreLine').innerHTML='得分：<span class="'+(score>=PASS?'pass':'fail')+'">'+score+' / '+MAX+'</span>　正确率：<b>'+rate+'%</b>　'+(score>=PASS?'通过 ✓':'未通过 ✗')+'　（及格线 '+PASS+' 分）';
   const bySec={}; DATA.forEach((d,i)=>{ const s=bySec[d.sec]||(bySec[d.sec]={t:0,ok:0}); s.t++; if(answers[i]===d.ans) s.ok++; });
