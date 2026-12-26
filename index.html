@@ -54,7 +54,7 @@ footer{color:var(--muted);font-size:12px;margin-top:18px;line-height:1.7}
 <div class="wrap">
 <header>
   <h1>实验室常用仪器设备操作考核试卷</h1>
-  <div class="sub">操作规范版 · 14 类仪器 · 140 道单选题 · 每题 1 分 · 满分 140 分 · <b>135 分及格（96.4%）</b></div>
+  <div class="sub">操作规范版 · 14 类仪器 · 140 道单选题 · 每题 1 分 · 满分 140 分 · <b>135 分及格（96.4%）</b> · 可随时交卷</div>
 </header>
 
 <div class="bar">
@@ -85,7 +85,7 @@ footer{color:var(--muted);font-size:12px;margin-top:18px;line-height:1.7}
 
 <footer>
   说明：本卷以实验室通用规范为准，部分时间、体积、功率等参数为教学参考经验值；不同仪器型号与实验对象存在差异，实操以设备说明书和本实验室 SOP 为准。
-  交卷后统一显示答案与解析（须 140 题全部答完才能交卷）。分数 ≥135 视为通过；通过后请把成绩页截图或"复制成绩单"的文字发给管理员，再按实验室安排进群。作答记录只保存在本机浏览器，不会上传。
+  可随时交卷：交卷后统一显示答案与解析，未作答的题按 0 分计。分数 ≥135 视为通过；通过后请把成绩页截图或"复制成绩单"的文字发给管理员，再按实验室安排进群。作答记录只保存在本机浏览器，不会上传。
 </footer>
 </div>
 
@@ -148,13 +148,9 @@ function grade(){
     if(answers[i]===null){ unanswered++; if(firstQ<0) firstQ=i; }
     if(answers[i]===DATA[i].ans) score++;
   }
-  if(unanswered>0){
-    alert('还有 '+unanswered+' 题未作答。请全部答完后交卷；交卷后才会统一显示答案与解析。');
-    if(firstQ>=0){ document.getElementById('q'+firstQ).scrollIntoView({behavior:'smooth', block:'center'}); }
-    return;
-  }
   const res=document.getElementById('result'); res.classList.add('show');
-  document.getElementById('scoreLine').innerHTML='得分：<span class="'+(score>=PASS?'pass':'fail')+'">'+score+' / '+MAX+'</span>　'+(score>=PASS?'通过 ✓':'未通过 ✗')+'　（及格线 '+PASS+' 分）';
+  const rate=(score/MAX*100).toFixed(1);
+  document.getElementById('scoreLine').innerHTML='得分：<span class="'+(score>=PASS?'pass':'fail')+'">'+score+' / '+MAX+'</span>　正确率：<b>'+rate+'%</b>　'+(score>=PASS?'通过 ✓':'未通过 ✗')+'　（及格线 '+PASS+' 分）';
   const bySec={}; DATA.forEach((d,i)=>{ const s=bySec[d.sec]||(bySec[d.sec]={t:0,ok:0}); s.t++; if(answers[i]===d.ans) s.ok++; });
   let html='<div class="note">未作答 '+unanswered+' 题。</div><table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:13px"><tr><th style="text-align:left;padding:4px 6px;border-bottom:1px solid #dfe6ee">仪器</th><th style="padding:4px 6px;border-bottom:1px solid #dfe6ee">答对/题数</th></tr>';
   Object.keys(bySec).forEach(k=>{ const s=bySec[k]; html+='<tr><td style="padding:4px 6px;border-bottom:1px solid #eef2f7">'+k+'</td><td style="padding:4px 6px;border-bottom:1px solid #eef2f7">'+s.ok+'/'+s.t+'</td></tr>'; });
@@ -185,7 +181,7 @@ function sheetText(){
   const nm=(document.getElementById('name').value||'（未填姓名）').trim();
   const sid=(document.getElementById('sid').value||'').trim();
   const dt=document.getElementById('date').value||'';
-  return ['实验室常用仪器设备操作考核（操作规范版）','姓名：'+nm+(sid?'　学号：'+sid:''),'日期：'+dt,'得分：'+score+'/'+MAX+'　'+(score>=PASS?'通过':'未通过')+'（及格线 '+PASS+' 分）','—— 截图本节打分页或转发本文字条给管理员，通过后进群'].join('\n');
+  return ['实验室常用仪器设备操作考核（操作规范版）','姓名：'+nm+(sid?'　学号：'+sid:''),'日期：'+dt,'得分：'+score+'/'+MAX+'　正确率：'+(score/MAX*100).toFixed(1)+'%　'+(score>=PASS?'通过':'未通过')+'（及格线 '+PASS+' 分）','—— 截图本节打分页或转发本文字条给管理员，通过后进群'].join('\n');
 }
 document.getElementById('sheet').addEventListener('click',()=>{
   const t=sheetText();
